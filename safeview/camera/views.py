@@ -1,10 +1,12 @@
-# camera/views.py
 from django.http import StreamingHttpResponse
 from django.contrib.auth.decorators import login_required
-from .streaming import VideoCamera
-from .models import CameraAccessLog
-import cv2
 from django.shortcuts import render, redirect
+from .streaming import VideoCamera
+from .models import CameraAccessLog, Camera
+import cv2
+
+# 🔥 global camera object
+camera = None
 
 
 @login_required
@@ -15,10 +17,19 @@ def dashboard(request):
         ip = request.POST.get("ip")
         port = request.POST.get("port")
 
-        # Build RTSP URL
-        rtsp = f"rtsp://{admin}:{password}@{ip}:{port}/live"
+        # Save to database
+        Camera.objects.create(
+            admin=admin,
+            password=password,
+            ip=ip,
+            port=port
+        )
 
-        # Save in session
+        # Build RTSP
+        rtsp = f"rtsp://{admin}:{password}@{ip}:{port}/live"
+        print("RTSP:", rtsp)   # debug
+
+        # Save RTSP in session
         request.session["camera_url"] = rtsp
 
         return redirect("live_feed")
@@ -30,28 +41,45 @@ def gen(camera_obj):
     while True:
         frame = camera_obj.get_frame()
         if frame is None:
-            continue  # skip until a frame is ready
+            continue
 
-        # encode as JPEG
         ret, jpeg = cv2.imencode('.jpg', frame)
         if not ret:
             continue
+
         yield (b'--frame\r\n'
-               b'Content-Type: image/jpeg\r\n\r\n' + jpeg.tobytes() + b'\r\n')
+               b'Content-Type: image/jpeg\r\n\r\n' +
+               jpeg.tobytes() + b'\r\n')
+
 
 @login_required
 def live_feed(request):
-    rtsp = request.session.get("camera_url")
+    global camera
 
+    rtsp = request.session.get("camera_url")
     if not rtsp:
         return redirect("dashboard")
 
-    camera = VideoCamera(rtsp)
+    # 🔥 open camera ONLY ONCE
+    if camera is None:
+        camera = VideoCamera(rtsp)
 
     CameraAccessLog.objects.create(user=request.user, action="viewed")
 
     return StreamingHttpResponse(
         gen(camera),
-        content_type='multipart/x-mixed-replace; boundary=frame'
+        content_type="multipart/x-mixed-replace; boundary=frame"
     )
 
+
+@login_required
+def stop_camera(request):
+    global camera
+
+    if camera:
+        camera.stop()
+        camera = None
+
+    request.session.pop("camera_url", None)
+
+    return redirect("dashboard")

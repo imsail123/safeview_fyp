@@ -3,4 +3,10 @@
 {% block content %}
 <h2>Live Camera Feed</h2>
 <img src="{% url 'live_feed' %}" width="640" height="480">
+<a href="{% url 'stop_camera' %}" class="btn btn-danger mb-3">
+    ⏹ Stop Camera
+</a>
+
+<img src="{% url 'live_feed' %}" width="100%">
+
 {% endblock %}
