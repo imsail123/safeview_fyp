@@ -1,12 +1,56 @@
 {% extends "base.html" %}
+{% load static %}
+
 
 {% block content %}
-<h2>Live Camera Feed</h2>
-<img src="{% url 'live_feed' %}" width="640" height="480">
-<a href="{% url 'stop_camera' %}" class="btn btn-danger mb-3">
-    ⏹ Stop Camera
-</a>
 
-<img src="{% url 'live_feed' %}" width="100%">
+<div class="top-bar">
+    <a href="{% url 'stop_camera' %}" class="btn btn-danger">
+        ⏹ Stop Camera
+    </a>
+</div>
+
+<div class="camera-container">
+    <img src="{% url 'live_feed' %}" class="camera-frame">
+</div>
+
+<script src="{% static 'safeview/js/scripts.js' %}"></script>
+
+<style>
+body {
+    margin: 0;
+    background: black;
+    overflow: hidden;
+}
+
+/* Container covers entire screen */
+.camera-container {
+    position: fixed;
+    inset: 0;
+    z-index: 5;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* Camera video fills screen */
+.camera-frame {
+    width: 100vw;
+    height: 100vh;
+    object-fit: contain;   /* keep aspect ratio */
+    border-radius: 0;
+    box-shadow: none;
+}
+
+/* Stop button */
+.top-bar {
+    position: fixed;
+    top: 15px;
+    right: 15px;
+    z-index: 10;
+}
+</style>
+
+
 
 {% endblock %}

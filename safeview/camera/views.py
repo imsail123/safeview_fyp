@@ -32,7 +32,7 @@ def dashboard(request):
         # Save RTSP in session
         request.session["camera_url"] = rtsp
 
-        return redirect("live_feed")
+        return redirect("live_page")
 
     return render(request, "accounts/dashboard.html")
 
@@ -83,3 +83,10 @@ def stop_camera(request):
     request.session.pop("camera_url", None)
 
     return redirect("dashboard")
+
+@login_required
+def live_page(request):
+    if not request.session.get("camera_url"):
+        return redirect("dashboard")
+
+    return render(request, "camera\live.html")
