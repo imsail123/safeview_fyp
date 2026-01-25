@@ -4,11 +4,17 @@
 {% block content %}
 <h2 class="text-center">Welcome {{ request.user.username }} at Safeview Security System</h2>
 
+<div class="text-center">
+    <a href="{% url 'user_settings' %}" class="btn btn-outline-info mt-2">
+        <i class="fas fa-cog"></i> Manage Account
+    </a>
+</div>
+
 <div class="container mt-5 d-flex justify-content-center align-items-center">
    <form class="p-4 border rounded shadow bg-dark" method="post">
     {% csrf_token %}
 
-    <h4 class="text-center mb-3 text-white">Admin Login</h4>
+    <h4 class="text-center mb-3 text-white">Enter Camera Details</h4>
 
     <input type="text" class="form-control mb-3"
            placeholder="Admin name" name="admin">

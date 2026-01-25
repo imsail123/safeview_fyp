@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container mt-4">
+    <h2 class="text-center text-white mb-4">Account Settings</h2>
+    
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="row justify-content-center">
+        <div class="col-md-5 m-2 p-4 border rounded shadow bg-dark text-white">
+            <h4>Update Profile</h4>
+            <form method="post">
+                {% csrf_token %}
+                {{ user_form.as_p }}
+                <button type="submit" name="update_profile" class="btn btn-primary w-100">Save Changes</button>
+            </form>
+        </div>
+
+        <div class="col-md-5 m-2 p-4 border rounded shadow bg-dark text-white">
+            <h4>Change Password</h4>
+            <form method="post">
+                {% csrf_token %}
+                {% for field in password_form %}
+                    <div class="mb-2">
+                        <label class="small">{{ field.label }}</label>
+                        <input type="{{ field.field.widget.input_type }}" name="{{ field.name }}" class="form-control bg-dark text-white border-secondary">
+                        <span class="text-danger small">{{ field.errors }}</span>
+                    </div>
+                {% endfor %}
+                <button type="submit" name="change_password" class="btn btn-warning w-100">Update Password</button>
+            </form>
+        </div>
+    </div>
+    
+    <div class="text-center mt-3">
+        <a href="{% url 'dashboard' %}" class="text-secondary">← Back to Dashboard</a>
+    </div>
+</div>
+{% endblock %}
